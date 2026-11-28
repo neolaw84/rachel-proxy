@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 from typing import Any, Sequence
 import httpx
@@ -11,6 +12,26 @@ from rachel.sandbox.sandbox import get_sandbox_engine
 from rachel.config import INCLUDE_REASONING, REASONING_PAYLOAD
 
 import re
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
+    _sh = logging.StreamHandler()
+    _sh.setLevel(logging.INFO)
+    _sh.setFormatter(logging.Formatter("[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s", datefmt="%H:%M:%S"))
+    logger.addHandler(_sh)
+
+
+def _log_outgoing_messages(model: str, openai_messages: list[dict]) -> None:
+    """Log the full outgoing OpenAI-format messages payload at DEBUG level."""
+    if logger.isEnabledFor(logging.DEBUG):
+        logger.debug(
+            "Outgoing LLM messages (model=%s, count=%d):\n%s",
+            model,
+            len(openai_messages),
+            json.dumps(openai_messages, indent=2, ensure_ascii=False, default=str),
+        )
 
 def parse_think_tags(text: str) -> tuple[str, str]:
     """Extract reasoning from <think>, <thought>, <thinking>, <reasoning> tags and return (clean_content, extracted_reasoning).
@@ -272,6 +293,8 @@ async def call_llm_streaming(
     if INCLUDE_REASONING:
         deep_merge(payload, REASONING_PAYLOAD)
 
+    _log_outgoing_messages(model, openai_messages)
+
     if stream_queue is not None:
         final_content = []
         final_reasoning = []
@@ -428,6 +451,8 @@ async def call_llm_direct(
         payload["prompt_cache_key"] = prompt_cache_key
     if user:
         payload["user"] = user
+
+    _log_outgoing_messages(model, openai_messages)
 
     async with httpx.AsyncClient(timeout=120.0) as client:
         response = await client.post(base_url, json=payload, headers=headers)

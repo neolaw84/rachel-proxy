@@ -24,12 +24,12 @@ from rachel.agent.openrouter import convert_to_openai_messages, call_openrouter_
 from rachel.sandbox.sandbox import get_sandbox_engine
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.WARNING)
+logger.setLevel(logging.INFO)
 
-# Ensure WARNING logs are outputted to console even when root logger defaults differently
+# Ensure INFO logs are outputted to console even when root logger defaults differently
 if not any(isinstance(h, logging.StreamHandler) for h in logger.handlers):
     _sh = logging.StreamHandler()
-    _sh.setLevel(logging.WARNING)
+    _sh.setLevel(logging.INFO)
     _sh.setFormatter(logging.Formatter("[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s", datefmt="%H:%M:%S"))
     logger.addHandler(_sh)
 
