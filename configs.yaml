@@ -17,8 +17,8 @@ state:
   # Working memory notes for LLM to communicate with future self
   notes:
     max_calls_per_turn: 3
-    max_chars_per_note: 320
-    max_chars_per_turn: 640
+    max_chars_per_note: 480
+    max_chars_per_turn: 1024
     max_total_notes: 16
 
 
@@ -38,6 +38,8 @@ llm:
   default_model: "google/gemini-3.5-flash"
   # Whether to explicitly request reasoning (useful for OpenRouter).
   include_reasoning: true
+  # Move Janitor AI turn-specific instructions from Message 0 to the last user message to preserve KV-cache.
+  janitorai_lorebook_kv_cache_optimization: true
   # Optional reasoning format. Supported: Open-Router, OpenAI, Gemini, Anthropic, X.AI, Z.AI, DeepSeek, custom.
   # Defaults to "Open-Router".
   # reasoning_format: "Open-Router"
@@ -65,6 +67,7 @@ orchestration:
     bundle_llm: true                # If true, runs inline using main LLM tool calls. If false, runs in separate node.
     initial_num_msgs_to_include: 4
     max_retries: 3
+    max_item_length: 720
     llm:
       model: null
       base_url: "https://openrouter.ai/api/v1/chat/completions"

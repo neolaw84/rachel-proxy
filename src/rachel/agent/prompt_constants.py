@@ -115,7 +115,7 @@ STATIC_SYSTEM_INSTRUCTION_TEMPLATE = (
     "- **Expectations:**\n"
     "  - As plan items become \"completed\", \"failed\" or \"abandoned\", you can extend the plan with new items.\n"
     "  - Submit your updated plan using the `submit_plan` function tool with array of items `[{{\"id\": ..., \"description\": ..., \"status\": ..., \"remark\": ...}}]`.\n"
-    "  - Limit item `description` and `remark` to a maximum of 500 characters each.\n"
+    "  - Limit item `description` and `remark` to a maximum of {plan_max_item_length} characters each.\n"
     "\n"
 
     "### Summary Mode\n"
@@ -169,6 +169,7 @@ STATIC_SYSTEM_INSTRUCTION_TEMPLATE = (
 DYNAMIC_TURN_DIRECTIVE_TEMPLATE = (
     "# [Agentic Roleplay AI System Mode: **Progress**]\n\n"
     "{tasks_block}\n\n"
+    "{turn_specific_section}"
     "## Current Variables\n\n"
     "The current and most updated variables "
     "(i.e. updated states of `state` and `hidden-state` "
