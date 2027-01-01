@@ -17,8 +17,8 @@ state:
   # Working memory notes for LLM to communicate with future self
   notes:
     max_calls_per_turn: 3
-    max_chars_per_note: 320
-    max_chars_per_turn: 640
+    max_chars_per_note: 480
+    max_chars_per_turn: 1024
     max_total_notes: 16
 
 
@@ -67,6 +67,7 @@ orchestration:
     bundle_llm: true                # If true, runs inline using main LLM tool calls. If false, runs in separate node.
     initial_num_msgs_to_include: 4
     max_retries: 3
+    max_item_length: 720
     llm:
       model: null
       base_url: "https://openrouter.ai/api/v1/chat/completions"

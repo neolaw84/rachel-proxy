@@ -682,6 +682,7 @@ def _build_plan_node(
             PLAN_BASE_URL,
             PLAN_TEMPERATURE,
             PLAN_MAX_RETRIES,
+            PLAN_MAX_ITEM_LENGTH,
             PLAN_INTERVAL_TURNS,
         )
 
@@ -889,10 +890,10 @@ def _build_plan_node(
                         item_id = idx
                         status = "to-do"
 
-                    if len(desc) > 500:
-                        raise ValueError(f"Plan item description at index {idx} exceeds 500 characters limit ({len(desc)} characters).")
-                    if len(remark) > 500:
-                        raise ValueError(f"Plan item remark at index {idx} exceeds 500 characters limit ({len(remark)} characters).")
+                    if len(desc) > PLAN_MAX_ITEM_LENGTH:
+                        raise ValueError(f"Plan item description at index {idx} exceeds {PLAN_MAX_ITEM_LENGTH} characters limit ({len(desc)} characters).")
+                    if len(remark) > PLAN_MAX_ITEM_LENGTH:
+                        raise ValueError(f"Plan item remark at index {idx} exceeds {PLAN_MAX_ITEM_LENGTH} characters limit ({len(remark)} characters).")
 
                     normalized.append({
                         "id": item_id,

@@ -44,9 +44,10 @@ async def test_plan_node_retry_invalid_json_then_success(mock_call):
 @patch("rachel.agent.nodes._GraphDelegate.call_openrouter_direct")
 async def test_plan_node_retry_validation_fail_then_success(mock_call):
     """Verify that the plan node retries when description length constraint is violated, then succeeds."""
-    too_long_description = "A" * 600
+    import rachel.config as rachel_config
+    too_long_description = "A" * (rachel_config.PLAN_MAX_ITEM_LENGTH + 1)
     mock_call.side_effect = [
-        # First call: description is too long (exceeds 500 characters)
+        # First call: description is too long (exceeds PLAN_MAX_ITEM_LENGTH characters)
         f'[{{"id": 1, "description": "{too_long_description}", "status": "to-do", "remark": ""}}]',
         # Second call: valid length
         '[{"id": 1, "description": "Short description", "status": "to-do", "remark": ""}]'
@@ -69,6 +70,32 @@ async def test_plan_node_retry_validation_fail_then_success(mock_call):
     assert mock_call.call_count == 2
     assert len(state_container["rpg_state"]["plan"]) == 1
     assert state_container["rpg_state"]["plan"][0]["description"] == "Short description"
+
+
+@pytest.mark.asyncio
+@patch("rachel.agent.nodes._GraphDelegate.call_openrouter_direct")
+async def test_plan_node_configurable_max_item_length(mock_call):
+    """Verify that PLAN_MAX_ITEM_LENGTH controls the allowed length for plan item description and remark."""
+    desc_600 = "A" * 600
+    mock_call.side_effect = [
+        # Fails when limit is patched to 500
+        f'[{{"id": 1, "description": "{desc_600}", "status": "to-do", "remark": ""}}]',
+        # Succeeds on retry with shorter text
+        '[{"id": 1, "description": "Short enough", "status": "to-do", "remark": ""}]',
+    ]
+
+    rpg_state = {"state": {}, "hidden_state": {}, "plan": [], "summary": ""}
+    state_container = {"rpg_state": rpg_state}
+    plan_node = _build_plan_node(api_key="fake_key", state_container=state_container)
+
+    state = {"messages": [HumanMessage(content="Hello")]}
+    config = RunnableConfig(configurable={})
+
+    with patch("rachel.config.PLAN_MAX_ITEM_LENGTH", 500):
+        await plan_node(state, config)
+
+    assert mock_call.call_count == 2
+    assert state_container["rpg_state"]["plan"][0]["description"] == "Short enough"
 
 
 @pytest.mark.asyncio

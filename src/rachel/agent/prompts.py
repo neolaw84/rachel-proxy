@@ -31,12 +31,14 @@ class PromptBuilder:
         max_depth: int | None = None,
         summary_target_words: int | None = None,
         plan_interval_turns: int | None = None,
+        plan_max_item_length: int | None = None,
     ):
         self._max_string_length = max_string_length
         self._max_width = max_width
         self._max_depth = max_depth
         self._summary_target_words = summary_target_words
         self._plan_interval_turns = plan_interval_turns
+        self._plan_max_item_length = plan_max_item_length
 
     def _resolve_config(self):
         import rachel.config as config
@@ -45,7 +47,8 @@ class PromptBuilder:
         md = self._max_depth if self._max_depth is not None else config.MAX_DEPTH
         stw = self._summary_target_words if self._summary_target_words is not None else config.SUMMARY_TARGET_WORDS
         pit = self._plan_interval_turns if self._plan_interval_turns is not None else getattr(config, "PLAN_INTERVAL_TURNS", 10)
-        return msl, mw, md, stw, pit
+        pmil = self._plan_max_item_length if self._plan_max_item_length is not None else getattr(config, "PLAN_MAX_ITEM_LENGTH", 720)
+        return msl, mw, md, stw, pit, pmil
 
     def get_static_system_prompt(
         self,
@@ -53,7 +56,7 @@ class PromptBuilder:
         engine_name: str = "v8",
         include_end_turn: bool = True,
     ) -> str:
-        msl, mw, md, stw, pit = self._resolve_config()
+        msl, mw, md, stw, pit, pmil = self._resolve_config()
         state_constraints_info = STATE_CONSTRAINTS_INFO_TEMPLATE.format(
             max_string_length=msl,
             max_width=mw,
@@ -68,6 +71,7 @@ class PromptBuilder:
         return STATIC_SYSTEM_INSTRUCTION_TEMPLATE.format(
             target_words=stw,
             plan_interval_turns=pit,
+            plan_max_item_length=pmil,
             lang=lang,
             sandbox_info=SANDBOX_INFO_V8,
             state_constraints_info=state_constraints_info,
@@ -149,6 +153,7 @@ def get_static_system_prompt(
     engine_name: str = "v8",
     include_end_turn: bool = True,
     plan_interval_turns: int | None = None,
+    plan_max_item_length: int | None = None,
 ) -> str:
     """Return the invariant static system instruction prompt for Message 0."""
     builder = PromptBuilder(
@@ -156,6 +161,7 @@ def get_static_system_prompt(
         max_width=max_width,
         max_depth=max_depth,
         plan_interval_turns=plan_interval_turns,
+        plan_max_item_length=plan_max_item_length,
     )
     return builder.get_static_system_prompt(
         sandbox_timeout=sandbox_timeout,

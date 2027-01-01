@@ -84,6 +84,7 @@ PLAN_INTERVAL_TURNS: int = int(_plan_cfg.get("interval_turns", 10))
 PLAN_TRIGGER_PROBABILITY: float = float(_plan_cfg.get("trigger_probability", 0.10))
 PLAN_INITIAL_NUM_MSGS_TO_INCLUDE: int = int(_plan_cfg.get("initial_num_msgs_to_include", 4))
 PLAN_MAX_RETRIES: int = int(_plan_cfg.get("max_retries", 3))
+PLAN_MAX_ITEM_LENGTH: int = int(_plan_cfg.get("max_item_length", 720))
 _plan_llm_cfg = _plan_cfg.get("llm", {})
 PLAN_MODEL: str | None = _plan_llm_cfg.get("model") or None
 PLAN_BASE_URL: str = _plan_llm_cfg.get("base_url") or "https://openrouter.ai/api/v1/chat/completions"

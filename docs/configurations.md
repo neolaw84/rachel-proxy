@@ -98,6 +98,8 @@ Settings for the narrative planner node that updates your story roadmap checklis
 * **`interval_turns`**: Integer. Trigger frequency if `trigger_type` is periodic (default `10` turns).
 * **`trigger_probability`**: Decimal. Trigger chance if `trigger_type` is probabilistic (default `0.10` or 10%).
 * **`initial_num_msgs_to_include`**: Integer. Number of initial non-system messages (after Message 0) preserved at the prefix of the outgoing messages stream (default `4`).
+* **`max_retries`**: Integer. Maximum retry attempts on validation or JSON parsing errors (default `3`).
+* **`max_item_length`**: Integer. Maximum character length allowed for each plan item's `description` and `remark` (default `720`).
 * **`bundle_llm`**: **Deprecated/Removed**. All updates are now executed concurrently and synchronously prior to the narrative step using the node's own LLM settings (corresponding to `bundle_llm = false` behavior).
 * **`llm.model`**: Text (or `null`). Model override for the story planner (default empty/`null`). When specified in config, it explicitly overwrites the model parameter from client requests for story planning. If empty (default), the planner uses the client request's `model`. If the client request also omits `model`, it falls back to a sensible default (`"deepseek/deepseek-v4.1-flash"` for OpenRouter, or the active provider's default model such as `"gpt-4o-mini"` for OpenAI).
 * **`llm.base_url`**: Text. Completion URL override for the planner model.

@@ -52,10 +52,12 @@ def test_static_system_prompt_interval_turns_injection():
     # Default fallback injection
     default_prompt = get_static_system_prompt()
     assert f"once every {config.PLAN_INTERVAL_TURNS} Progress turns" in default_prompt
+    assert f"maximum of {config.PLAN_MAX_ITEM_LENGTH} characters each" in default_prompt
 
-    # Custom plan_interval_turns injection
-    custom_prompt = get_static_system_prompt(plan_interval_turns=6)
+    # Custom plan_interval_turns and plan_max_item_length injection
+    custom_prompt = get_static_system_prompt(plan_interval_turns=6, plan_max_item_length=850)
     assert "once every 6 Progress turns" in custom_prompt
+    assert "maximum of 850 characters each" in custom_prompt
 
 
 def test_get_tools_schema_filtering():
